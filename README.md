@@ -26,6 +26,7 @@ sudo apt update && sudo apt upgrade -y
 | Gnome Tweaks     | `sudo apt install gnome-tweaks -y`                         |
 | disk-utility     | `sudo apt install gnome-disk-utility`                         |
 | Zsh              | `sudo apt install zsh -y`                                  |
+| Keyring          | `sudo apt install gnome-keyring libsecret-1-0 libsecret-1-dev` |
 | Oh My Zsh        | Xem mục 6 bên dưới                                         |
 
 ---
