@@ -208,7 +208,8 @@ ibus restart
 
 sudo add-apt-repository ppa:bamboo-engine/ibus-bamboo
 sudo apt update
-sudo apt install ibus-bamboo
+sudo apt install ibus ibus-bamboo --install-recommends
+ibus restart
 ```
 
 ## ✅ 15. Cài chrome
