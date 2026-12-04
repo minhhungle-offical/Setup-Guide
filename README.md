@@ -1,177 +1,280 @@
-# ubuntu-setup-guide
+# LMDE Setup Guide
 
-# 🐧 Hướng Dẫn Cài Đặt & Cấu Hình Ubuntu Cho Lập Trình
+Hướng dẫn cài đặt và cấu hình **Linux Mint Debian Edition (LMDE)** cho
+môi trường lập trình trên máy cá nhân.
 
-## ✅ 1. Cập nhật hệ thống
-```bash
-sudo apt update && sudo apt upgrade -y
-```
+> LMDE dựa trên Debian, không phải Ubuntu. Vì vậy, không sử dụng PPA
+> dành riêng cho Ubuntu, không thêm repository Ubuntu và không dùng lệnh
+> cài đặt package kiểu Ubuntu nếu repository không hỗ trợ Debian.
+>
+> Hướng dẫn ưu tiên APT, IBus + Unikey, NVM, VS Code repository chính
+> thức và Docker Engine repository dành cho Debian.
 
----
+------------------------------------------------------------------------
 
-## ✅ 2. Cài phần mềm cần thiết
+## 1. Cập nhật hệ thống
 
-| Phần mềm         | Lệnh cài                                                   |
-|------------------|------------------------------------------------------------|
-| Git              | `sudo apt install git -y`                                  |
-| Curl             | `sudo apt install curl -y`                                 |
-| Wget             | `sudo apt install wget -y`                                 |
-| G++              | `sudo apt install g++ -y`                                   |
-| Build tools      | `sudo apt install build-essential -y`                      |
-| Python 3         | `sudo apt install python3 python3-pip python3-venv -y`     |
-| Snap             | `sudo apt install snapd -y`                                |
-| VSCode           | `sudo snap install code --classic`                         |
-| Font Fira Code   | `sudo add-apt-repository universe -y`                       |
-|                  | `sudo apt install fonts-firacode -y`                       |
-| Gnome Tweaks     | `sudo apt install gnome-tweaks -y`                         |
-| disk-utility     | `sudo apt install gnome-disk-utility`                         |
-| Zsh              | `sudo apt install zsh -y`                                  |
-| Keyring          | `sudo apt install gnome-keyring libsecret-1-0 libsecret-1-dev` |
-| Oh My Zsh        | Xem mục 6 bên dưới                                         |
-
----
-
-## ✅ 3. Cài tiếng Việt (tuỳ chọn)
-```bash
-sudo apt install language-pack-vi -y
-```
-
-Sau đó vào **Settings → Region & Language** để chuyển sang Tiếng Việt nếu muốn.
-
----
-
-## ✅ 4. Gỡ ứng dụng không cần thiết (giải phóng máy)
-```bash
-sudo apt remove thunderbird libreoffice* -y
+``` bash
+sudo apt update
+sudo apt upgrade -y
 sudo apt autoremove -y
 ```
-mint_impenetrable
----
 
-## ✅ 5. Cài theme và icon đẹp (tuỳ chọn)
+Kiểm tra phiên bản hệ điều hành:
 
-- Cài GNOME Tweaks:
-```bash
-sudo apt install gnome-tweaks -y
+``` bash
+cat /etc/os-release
 ```
 
-- Tham khảo theme ở: https://www.gnome-look.org/
+## 2. Cài công cụ lập trình cơ bản
 
----
-
-## ✅ 6. Cài ZSH + Oh My Zsh (terminal đẹp, chuyên nghiệp)
-```bash
-sudo apt install zsh -y
-chsh -s $(which zsh)
-```echo "[+] Disabling SSH server completely"
-
-systemctl stop ssh 2>/dev/null || true
-systemctl stop sshd 2>/dev/null || true
-systemctl disable ssh 2>/dev/null || true
-systemctl disable sshd 2>/dev/null || true
-
-ufw delete allow 22/tcp 2>/dev/null || true
-
-
-Cài **Oh My Zsh**:
-```bash
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+``` bash
+sudo apt install -y \
+  git \
+  curl \
+  wget \
+  gpg \
+  ca-certificates \
+  build-essential \
+  g++ \
+  make \
+  python3 \
+  python3-pip \
+  python3-venv \
+  unzip \
+  zip \
+  jq \
+  fonts-firacode \
+  zsh \
+  gnome-disk-utility \
+  gnome-keyring \
+  libsecret-1-0 \
+  libsecret-1-dev
 ```
 
----
+Một số tiện ích có thể không cần thiết với mọi người. Có thể bỏ package
+không dùng khỏi danh sách.
 
-## ✅ 7. Script tổng hợp tất cả
+## 3. Cài tiếng Việt bằng IBus + Unikey
 
-```bash
-sudo apt update && sudo apt upgrade -y
-sudo apt install git curl wget g++ build-essential python3 python3-pip python3-venv snapd fonts-firacode gnome-tweaks zsh -y
-sudo snap install code --classic
+Không cài Fcitx5. Sử dụng IBus làm input method framework.
+
+``` bash
+sudo apt install -y ibus ibus-unikey
 ```
 
----
+Đặt IBus làm bộ gõ mặc định:
 
-## 💡 Ghi chú
+``` bash
+im-config -n ibus
+```
 
-- `-y` có nghĩa là **tự động đồng ý** (yes to all)
-- Dùng để **rút gọn thao tác**, không cần xác nhận thủ công
+Đăng xuất rồi đăng nhập lại, hoặc khởi động lại máy:
 
+``` bash
+sudo reboot
+```
 
-## ✅ 8. Cài Node.js (qua NVM)
-```bash
-wget -qO- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
-source ~/.bashrc  # hoặc ~/.zshrc nếu dùng zsh
+Sau khi đăng nhập:
+
+1.  Mở **IBus Preferences**.
+2.  Vào tab **Input Method**.
+3.  Chọn **Add**.
+4.  Tìm **Vietnamese → Unikey** rồi thêm vào.
+5.  Chọn kiểu gõ Telex và bảng mã Unicode trong cấu hình Unikey nếu các
+    tùy chọn này được hiển thị.
+
+Kiểm tra:
+
+``` bash
+im-config -m
+```
+
+Kết quả mong muốn:
+
+``` text
+ibus
+```
+
+Nếu không thấy IBus Preferences trong menu, chạy:
+
+``` bash
+ibus-setup
+```
+
+## 4. Cài Google Chrome
+
+Tải gói DEB chính thức:
+
+``` bash
+wget -O /tmp/google-chrome.deb \
+  https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+
+sudo apt install -y /tmp/google-chrome.deb
+```
+
+Mở Chrome từ menu ứng dụng hoặc chạy:
+
+``` bash
+google-chrome
+```
+
+## 5. Cài Visual Studio Code
+
+Thêm repository chính thức của Microsoft cho Debian:
+
+``` bash
+sudo install -d -m 0755 /etc/apt/keyrings
+
+curl -fsSL https://packages.microsoft.com/keys/microsoft.asc \
+  | gpg --dearmor \
+  | sudo tee /etc/apt/keyrings/packages.microsoft.gpg > /dev/null
+
+sudo chmod a+r /etc/apt/keyrings/packages.microsoft.gpg
+
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/packages.microsoft.gpg] https://packages.microsoft.com/repos/code stable main" \
+  | sudo tee /etc/apt/sources.list.d/vscode.list > /dev/null
+
+sudo apt update
+sudo apt install -y code
+```
+
+Mở VS Code:
+
+``` bash
+code
+```
+
+## 6. Cài Node.js bằng NVM
+
+NVM giúp quản lý nhiều phiên bản Node.js mà không cần cài Node.js toàn
+hệ thống.
+
+Cài NVM:
+
+``` bash
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+```
+
+Nạp cấu hình cho shell hiện tại:
+
+``` bash
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+```
+
+Cài Node.js LTS:
+
+``` bash
 nvm install --lts
+nvm use --lts
+nvm alias default 'lts/*'
+```
+
+Kiểm tra:
+
+``` bash
 node -v
 npm -v
-npm install -g yarn
+nvm --version
+```
+
+Cài pnpm:
+
+``` bash
 npm install -g pnpm
-npm install -g typescript ts-node tslib @types/node
 ```
 
----
+Nếu dự án cần Yarn, nên dùng Corepack đi kèm các phiên bản Node.js phù
+hợp:
 
-## ✅ 9. Cài MongoDB
-```bash
-wget -qO - https://www.mongodb.org/static/pgp/server-6.0.asc | sudo apt-key add -
-echo "deb [ arch=amd64,arm64 ] https://repo.mongodb.org/apt/ubuntu $(lsb_release -cs)/mongodb-org/6.0 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-6.0.list
-sudo apt update
-sudo apt install -y mongodb-org
-sudo systemctl start mongod
-sudo systemctl enable mongod
+``` bash
+corepack enable
 ```
 
----
+Kiểm tra:
 
-## ✅ 10. Cài PostgreSQL
-```bash
-sudo apt install postgresql postgresql-contrib -y
-sudo systemctl start postgresql
-sudo systemctl enable postgresql
+``` bash
+pnpm -v
+yarn -v
 ```
 
-12---
+Không cần cài `typescript`, `ts-node` và `@types/node` global nếu dự án
+đã khai báo các package này trong `package.json`. Nên cài theo từng
+project để tránh xung đột phiên bản.
 
-## ✅ 11. Cài Docker + Docker Compose
-```bash
-sudo apt install ca-certificates curl gnupg -y
-sudo install -m 0755 -d /etc/apt/keyrings
-curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
-sudo apt update
-sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin -y
-sudo usermod -aG docker $USER
-newgrp docker
+## 7. Cài Git và cấu hình tài khoản
+
+Cài Git (nếu chưa cài ở bước 2):
+
+``` bash
+sudo apt install -y git
 ```
 
----
+Cấu hình danh tính mặc định:
 
-## ✅ 12. Cài & cấu hình NGINX (tuỳ chọn)
-```bash
-sudo apt install nginx -y
-sudo systemctl start nginx
-sudo systemctl enable nginx
+``` bash
+git config --global user.name "Tên của bạn"
+git config --global user.email "email@example.com"
+git config --global init.defaultBranch main
 ```
 
----
+Kiểm tra:
 
-## ✅ 13. Cấu hình GitHub (nhiều tài khoản Git)
-**Bước 1: Tạo SSH Key**
-```bash
-ssh-keygen -t ed25519 -C "minhhungle.offical@gmail.com"
+``` bash
+git config --global --list
+```
+
+### 7.1. Tạo SSH key cho GitHub
+
+Tạo key cho tài khoản cá nhân:
+
+``` bash
+ssh-keygen -t ed25519 -C "email@example.com" -f ~/.ssh/id_ed25519
+```
+
+Khởi động SSH agent và thêm key:
+
+``` bash
 eval "$(ssh-agent -s)"
 ssh-add ~/.ssh/id_ed25519
+```
+
+Hiển thị public key để thêm vào GitHub:
+
+``` bash
 cat ~/.ssh/id_ed25519.pub
+```
+
+Kiểm tra kết nối:
+
+``` bash
 ssh -T git@github.com
 ```
 
-**Bước 2: Tạo file cấu hình Git**
-```bash
-cd ~/.ssh
-touch ~/.ssh/config
+### 7.2. Sử dụng nhiều tài khoản GitHub
+
+Tạo key riêng cho tài khoản công việc:
+
+``` bash
+ssh-keygen -t ed25519 -C "work@example.com" -f ~/.ssh/id_ed25519_work
 ```
 
-```bash
+Thêm key:
+
+``` bash
+ssh-add ~/.ssh/id_ed25519_work
+```
+
+Tạo hoặc chỉnh sửa file cấu hình:
+
+``` bash
+nano ~/.ssh/config
+```
+
+Nội dung mẫu:
+
+``` sshconfig
 # Personal account
 Host github.com
   HostName github.com
@@ -179,139 +282,390 @@ Host github.com
   IdentityFile ~/.ssh/id_ed25519
   IdentitiesOnly yes
 
-# Working account
+# Work account
 Host github-work
   HostName github.com
   User git
   IdentityFile ~/.ssh/id_ed25519_work
+  IdentitiesOnly yes
 ```
 
-**Bước 3: Dùng Git config theo từng thư mục**
-```bash
-git config user.name "Tên của bạn"
-git config user.email "email@example.com"
+Phân quyền file:
+
+``` bash
+chmod 700 ~/.ssh
+chmod 600 ~/.ssh/config
+chmod 600 ~/.ssh/id_ed25519 ~/.ssh/id_ed25519_work
+chmod 644 ~/.ssh/id_ed25519.pub ~/.ssh/id_ed25519_work.pub
 ```
 
----
+Clone repository bằng tài khoản công việc:
 
-## 💡 Ghi chú
+``` bash
+git clone git@github-work:organization/repository.git
+```
 
-- `-y` là auto "yes", không cần xác nhận
-- Có thể restart máy sau khi cài Docker, Mongo, PostgreSQL
+Cấu hình danh tính riêng trong từng repository:
 
----
+``` bash
+cd /path/to/project
 
-## ✅ 14. Cài bộ gõ tiếng Việt 
-```bash
-sudo apt install ibus-unikey -y
-ibus restart
+git config user.name "Tên công việc"
+git config user.email "work@example.com"
+```
 
-sudo add-apt-repository ppa:bamboo-engine/ibus-bamboo
+## 8. Cài Zsh và Oh My Zsh
+
+Cài Zsh:
+
+``` bash
+sudo apt install -y zsh
+```
+
+Đặt Zsh làm shell mặc định:
+
+``` bash
+chsh -s "$(command -v zsh)"
+```
+
+Đăng xuất rồi đăng nhập lại để sử dụng shell mới.
+
+Cài Oh My Zsh:
+
+``` bash
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+```
+
+Nếu dùng NVM với Zsh, kiểm tra file `~/.zshrc` có đoạn sau:
+
+``` bash
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+```
+
+Nạp lại cấu hình:
+
+``` bash
+source ~/.zshrc
+```
+
+## 9. Cài MongoDB Community Edition
+
+MongoDB cần repository chính thức tương ứng với phiên bản Debian mà LMDE
+đang sử dụng. Không dùng repository `repo.mongodb.org/apt/ubuntu` trên
+LMDE.
+
+Kiểm tra Debian base codename:
+
+``` bash
+. /etc/os-release
+echo "$VERSION_CODENAME"
+```
+
+Kiểm tra hướng dẫn cài đặt chính thức và chọn đúng phiên bản MongoDB
+cùng Debian release đang được hỗ trợ:
+
+-   https://www.mongodb.com/docs/manual/administration/install-on-linux/
+-   https://www.mongodb.com/docs/manual/tutorial/install-mongodb-on-debian/
+
+Sau khi thêm đúng repository theo tài liệu MongoDB, cài và khởi động
+dịch vụ:
+
+``` bash
 sudo apt update
-sudo apt install ibus ibus-bamboo --install-recommends
-ibus restart
+sudo apt install -y mongodb-org
+sudo systemctl enable --now mongod
 ```
 
-## ✅ 15. Cài chrome
-```bash
-wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-sudo apt install ./google-chrome-stable_current_amd64.deb
+Kiểm tra:
+
+``` bash
+sudo systemctl status mongod
+mongosh --version
 ```
 
-0
-## ✅ 16. Cài vscode
-```bash
+Nếu APT báo không tìm thấy package hoặc repository không hỗ trợ Debian
+codename hiện tại, dừng lại và chọn hướng dẫn MongoDB dành đúng Debian
+release; không ép dùng repository Ubuntu.
+
+## 10. Cài PostgreSQL
+
+``` bash
 sudo apt update
-sudo apt install wget gpg
+sudo apt install -y postgresql postgresql-contrib
+sudo systemctl enable --now postgresql
+```
 
-wget -qO- https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor > microsoft.gpg
-sudo install -o root -g root -m 644 microsoft.gpg /etc/apt/trusted.gpg.d/
-sudo sh -c 'echo "deb [arch=amd64] https://packages.microsoft.com/repos/vscode stable main" > /etc/apt/sources.list.d/vscode.list'
+Kiểm tra:
+
+``` bash
+sudo systemctl status postgresql
+psql --version
+```
+
+Chuyển sang tài khoản PostgreSQL:
+
+``` bash
+sudo -u postgres psql
+```
+
+Thoát PostgreSQL:
+
+``` sql
+\q
+```
+
+## 11. Cài Docker Engine và Docker Compose
+
+Sử dụng repository Debian chính thức của Docker:
+
+``` bash
 sudo apt update
-sudo apt install code
-```
-## ✅ 17. Cài Yarn
-```bash
-curl -sS https://dl.yarnpkg.com/debian/pubkey.gpg | sudo tee /etc/apt/trusted.gpg.d/yarn.gpg > /dev/null
-echo "deb https://dl.yarnpkg.com/debian/ stable main" | sudo tee /etc/apt/sources.list.d/yarn.list
+
+sudo apt install -y ca-certificates curl
+
+sudo install -m 0755 -d /etc/apt/keyrings
+
+sudo curl -fsSL https://download.docker.com/linux/debian/gpg \
+  -o /etc/apt/keyrings/docker.asc
+
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
+  | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
 sudo apt update
-sudo apt install yarn
 
+sudo apt install -y \
+  docker-ce \
+  docker-ce-cli \
+  containerd.io \
+  docker-buildx-plugin \
+  docker-compose-plugin
 ```
 
-## 🧨 SCRIPT:mint_impenetrable.sh
-```bash
-sudo nano mint_impenetrable.sh
-chmod +x mint_impenetrable.sh
-sudo ./mint_impenetrable.sh
+Khởi động Docker:
+
+``` bash
+sudo systemctl enable --now docker
 ```
-```bash
-#!/bin/bash
+
+Cho user hiện tại sử dụng Docker không cần `sudo`:
+
+``` bash
+sudo usermod -aG docker "$USER"
+```
+
+Đăng xuất rồi đăng nhập lại để nhóm mới có hiệu lực. Sau đó kiểm tra:
+
+``` bash
+docker run hello-world
+docker compose version
+```
+
+> Thành viên nhóm `docker` có quyền rất cao trên máy, gần tương đương
+> quyền root. Chỉ thêm tài khoản đáng tin cậy vào nhóm này.
+
+## 12. Cài và cấu hình NGINX
+
+``` bash
+sudo apt update
+sudo apt install -y nginx
+sudo systemctl enable --now nginx
+```
+
+Kiểm tra:
+
+``` bash
+sudo systemctl status nginx
+nginx -v
+```
+
+Kiểm tra cấu hình:
+
+``` bash
+sudo nginx -t
+```
+
+Nếu sử dụng UFW và muốn cho phép truy cập web:
+
+``` bash
+sudo ufw allow 'Nginx Full'
+sudo ufw status
+```
+
+Chỉ bật UFW sau khi đã kiểm tra các quy tắc cần thiết để không tự khóa
+kết nối quản trị từ xa.
+
+## 13. Cài Yarn (tùy chọn)
+
+Nếu đã bật Corepack ở bước Node.js, ưu tiên quản lý Yarn bằng Corepack:
+
+``` bash
+corepack enable
+```
+
+Kích hoạt Yarn stable:
+
+``` bash
+corepack prepare yarn@stable --activate
+```
+
+Kiểm tra:
+
+``` bash
+yarn --version
+```
+
+Không nên cài đồng thời nhiều bản Yarn từ APT, npm và Corepack nếu không
+có nhu cầu cụ thể, vì dễ gây nhầm lẫn executable.
+
+## 14. Công cụ quản lý ổ đĩa
+
+GNOME Disks:
+
+``` bash
+sudo apt install -y gnome-disk-utility
+```
+
+Mở ứng dụng:
+
+``` bash
+gnome-disks
+```
+
+## 15. Gỡ ứng dụng không sử dụng (tùy chọn)
+
+Chỉ gỡ những ứng dụng anh chắc chắn không dùng. Ví dụ:
+
+``` bash
+sudo apt remove --purge -y thunderbird
+sudo apt autoremove --purge -y
+```
+
+Nếu muốn gỡ LibreOffice, kiểm tra danh sách package trước:
+
+``` bash
+dpkg -l | grep -i libreoffice
+```
+
+Sau đó mới gỡ các package phù hợp. Không nên dùng wildcard rộng như
+`libreoffice*` khi chưa kiểm tra danh sách package sẽ bị xóa.
+
+## 16. Tắt SSH Server nếu không sử dụng (tùy chọn)
+
+Không cài hoặc bật SSH Server nếu máy chỉ dùng làm máy lập trình cá nhân
+và không cần truy cập từ xa.
+
+Kiểm tra trạng thái:
+
+``` bash
+systemctl status ssh
+```
+
+Nếu SSH Server đã được cài nhưng không sử dụng:
+
+``` bash
+sudo systemctl disable --now ssh
+```
+
+Nếu muốn gỡ SSH Server:
+
+``` bash
+sudo apt remove --purge -y openssh-server
+sudo apt autoremove -y
+```
+
+Lưu ý: không thực hiện bước này nếu anh đang quản trị máy qua SSH. Việc
+dừng SSH có thể làm mất kết nối từ xa.
+
+## 17. Script cài đặt các package cơ bản
+
+Script dưới đây chỉ cài công cụ cơ bản từ repository LMDE/Debian. Các
+thành phần cần repository bên ngoài như VS Code, Chrome, MongoDB và
+Docker được tách riêng ở các bước trên.
+
+``` bash
+#!/usr/bin/env bash
 set -e
 
-echo "🛡️  Mint Lockdown Mode - IMPENETRABLE"
-echo "------------------------------------"
+echo "[1/3] Updating system..."
+sudo apt update
+sudo apt upgrade -y
 
-# === Root check ===
-if [[ $EUID -ne 0 ]]; then
-  echo "❌ Must run as root."
-  exit 1
-fi
+echo "[2/3] Installing development tools..."
+sudo apt install -y \
+  git \
+  curl \
+  wget \
+  gpg \
+  ca-certificates \
+  build-essential \
+  g++ \
+  make \
+  python3 \
+  python3-pip \
+  python3-venv \
+  unzip \
+  zip \
+  jq \
+  fonts-firacode \
+  zsh \
+  ibus \
+  ibus-unikey \
+  gnome-disk-utility \
+  gnome-keyring \
+  libsecret-1-0 \
+  libsecret-1-dev
 
-# === Firewall rules ===
-echo "[+] Configuring UFW firewall (deny all incoming)"
-ufw --force reset
-ufw default deny incoming
-ufw default allow outgoing
+echo "[3/3] Cleanup..."
+sudo apt autoremove -y
 
-# Optional: block ping (ICMP)
-echo "[+] Blocking ICMP ping requests"
-iptables -A INPUT -p icmp --icmp-type echo-request -j DROP
-iptables -A OUTPUT -p icmp --icmp-type echo-reply -j DROP
-
-# === Disable SSH ===
-echo "[+] Disabling SSH server completely"
-
-systemctl stop ssh 2>/dev/null || true
-systemctl stop sshd 2>/dev/null || true
-systemctl disable ssh 2>/dev/null || true
-systemctl disable sshd 2>/dev/null || true
-
-ufw delete allow 22/tcp 2>/dev/null || true
-
-# === Disable unnecessary services ===
-echo "[+] Disabling unnecessary services (non-blocking)"
-for svc in cups.service cups.socket cups.path bluetooth.service; do
-  systemctl disable "$svc" 2>/dev/null || true
-done
-
-# ⚠️ Avahi gây chậm GUI, chỉ disable nếu chắc chắn không cần
-echo "[?] Skipping avahi disable to prevent GUI timeout"
-# systemctl disable avahi-daemon.service || true
-# systemctl disable avahi-daemon.socket || true
-
-# === Optional: Disable IPv6 ===
-echo "[+] Disabling IPv6 (optional)"
-sysctl -w net.ipv6.conf.all.disable_ipv6=1
-sysctl -w net.ipv6.conf.default.disable_ipv6=1
-echo "net.ipv6.conf.all.disable_ipv6 = 1" >> /etc/sysctl.conf
-echo "net.ipv6.conf.default.disable_ipv6 = 1" >> /etc/sysctl.conf
-
-# === Enable Firewall ===
-ufw --force enable
-echo "[+] Firewall enabled and system hardened"
-
-# === Test Internet/GitHub ===
-echo; echo "📡 Connectivity check..."
-ping -c 1 8.8.8.8 &>/dev/null && echo "🌍 Internet: OK" || echo "🌍 Internet: FAIL"
-ssh -T git@github.com &>/dev/null && echo "🧬 GitHub SSH: OK" || echo "🧬 GitHub SSH: FAIL"
-
-echo
-echo "✅ IMPENETRABLE MODE ACTIVATED"
-echo "🚫 No incoming connections allowed"
-echo "🟢 Outgoing access preserved (browser, apt, git...)"
+echo "Basic LMDE development environment setup completed."
+echo "Next: configure IBus, install VS Code/Chrome, Node.js, database and Docker as needed."
 ```
 
+Lưu thành `lmde-setup.sh`, sau đó chạy:
 
+``` bash
+chmod +x lmde-setup.sh
+./lmde-setup.sh
+```
 
+------------------------------------------------------------------------
 
+## 18. Kiểm tra môi trường sau khi cài đặt
+
+``` bash
+echo "===== OS ====="
+cat /etc/os-release
+
+echo "===== Git ====="
+git --version
+
+echo "===== Node.js ====="
+node -v
+npm -v
+
+echo "===== pnpm ====="
+pnpm -v
+
+echo "===== Python ====="
+python3 --version
+
+echo "===== MongoDB ====="
+mongosh --version
+
+echo "===== PostgreSQL ====="
+psql --version
+
+echo "===== Docker ====="
+docker --version
+docker compose version
+
+echo "===== NGINX ====="
+nginx -v
+
+echo "===== VS Code ====="
+code --version
+```
