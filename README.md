@@ -1,4 +1,4 @@
-# LMDE Setup Guide
+# LM Setup Guide
 
 Hướng dẫn cài đặt và cấu hình **Linux Mint Debian Edition (LMDE)** cho
 môi trường lập trình trên máy cá nhân.
@@ -387,6 +387,34 @@ mongosh --version
 Nếu APT báo không tìm thấy package hoặc repository không hỗ trợ Debian
 codename hiện tại, dừng lại và chọn hướng dẫn MongoDB dành đúng Debian
 release; không ép dùng repository Ubuntu.
+
+# 1. Cài công cụ cần thiết
+sudo apt update
+sudo apt install -y gnupg curl
+
+# 2. Thêm MongoDB GPG key
+curl -fsSL https://pgp.mongodb.com/server-8.0.asc | \
+sudo gpg --dearmor --yes -o /usr/share/keyrings/mongodb-server-8.0.gpg
+
+# 3. Thêm repository Ubuntu 24.04 Noble
+echo "deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-8.0.gpg ] https://repo.mongodb.org/apt/ubuntu noble/mongodb-org/8.0 multiverse" | \
+sudo tee /etc/apt/sources.list.d/mongodb-org-8.0.list
+
+# 4. Cài MongoDB
+sudo apt update
+sudo apt install -y mongodb-org
+
+# 5. Khởi động MongoDB
+sudo systemctl enable mongod
+sudo systemctl start mongod
+
+# 6. Kiểm tra
+sudo systemctl status mongod --no-pager
+
+# 7. Kiểm tra phiên bản
+mongod --version
+mongosh --version
+
 
 ## 10. Cài PostgreSQL
 
